@@ -1,0 +1,54 @@
+game:
+  name: SimCo
+  currency: CNY
+  initial_cash: 20000
+  bankruptcy_defaults: 3
+  credit_sales_ratio: 0.2
+  supplier_credit_ratio: 0.2
+  max_ad_spend: 2000
+  max_order_qty: 500
+products:
+  P1:
+    name: 智能台灯
+    reference_price: 120
+    min_price: 60
+    max_price: 240
+    market_size: 60
+    elasticity: 1.25
+    labor_cost: 12
+    bom: {M1: 2, M2: 1}
+  P2:
+    name: 桌面音箱
+    reference_price: 180
+    min_price: 90
+    max_price: 360
+    market_size: 42
+    elasticity: 1.15
+    labor_cost: 18
+    bom: {M1: 1, M2: 2}
+materials:
+  M1: {name: 控制芯片, standard_cost: 18}
+  M2: {name: 结构组件, standard_cost: 10}
+suppliers:
+  S1:
+    name: 稳定供应
+    prices: {M1: 18, M2: 10}
+    base_fee: 80
+    rate: 0.04
+    distance: 10
+    lead_time: 1
+  S2:
+    name: 经济供应
+    prices: {M1: 15, M2: 8}
+    base_fee: 100
+    rate: 0.05
+    distance: 16
+    lead_time: 1
+demand:
+  competitor_attractiveness: 1.0
+  ad_scale: 500
+  ad_sensitivity: 0.35
+  random_noise: 0.1
+initial_inventory:
+  products: {P1: 30, P2: 20}
+  materials: {M1: 500, M2: 500}
