@@ -53,6 +53,7 @@ html, body, [class*="css"], .stApp {
 }
 [data-testid="stSidebar"] .stButton > button:hover { background: #00959d; }
 [data-testid="stSidebar"] .stAlert { border-radius: 4px; }
+[data-testid="stSidebar"] .stAlert p { color: var(--ink) !important; }
 button:focus-visible, input:focus-visible, [role="tab"]:focus-visible {
   outline: 3px solid var(--amber) !important;
   outline-offset: 3px;
@@ -140,6 +141,30 @@ button:focus-visible, input:focus-visible, [role="tab"]:focus-visible {
 [data-testid="stSlider"] [role="slider"] { background: var(--teal); }
 [data-testid="stSlider"] [data-testid="stTickBar"] { background: var(--teal); }
 [data-testid="stAlert"] { border-radius: 4px; }
+.diagnosis {
+  background: var(--paper);
+  border-left: 4px solid var(--amber);
+  padding: 18px 22px;
+  margin: 0 0 16px;
+}
+.diagnosis h3 { font-size: 19px; margin: 0 0 8px; }
+.diagnosis p { color: var(--muted); margin: 0; }
+.empty-guide {
+  background: var(--paper);
+  border-top: 4px solid var(--teal);
+  padding: 28px 32px;
+  max-width: 760px;
+}
+.empty-guide h2 { margin-top: 0; }
+.empty-guide li { margin: 12px 0; line-height: 1.6; }
+.empty-guide p { color: var(--muted); }
+.stDownloadButton > button {
+  border: 1px solid var(--teal);
+  color: var(--teal);
+  border-radius: 4px;
+  background: var(--paper);
+}
+.stDownloadButton > button:hover { background: #e4f3f3; }
 @media (max-width: 800px) {
   .stAppViewContainer > .main .block-container { padding: 22px 18px 40px; }
   .simco-header { align-items: flex-start; flex-direction: column; gap: 12px; }

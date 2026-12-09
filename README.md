@@ -9,7 +9,7 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://www.python.org/)
 [![LangGraph](https://img.shields.io/badge/LangGraph-工作流-4c78a8.svg)](https://github.com/langchain-ai/langgraph)
 [![Streamlit](https://img.shields.io/badge/Streamlit-交互回放-007c83.svg)](https://streamlit.io/)
-[![Tests](https://img.shields.io/badge/pytest-23_passed-2e8b57.svg)](#真实验收)
+[![Tests](https://img.shields.io/badge/pytest-29_passed-2e8b57.svg)](#真实验收)
 
 [产品能力](#产品能力) · [快速开始](#快速开始) · [技术架构](#技术架构) · [真实验收](#真实验收) · [实现决策](#实现决策) · [文档](#文档)
 
@@ -38,7 +38,10 @@ SimCo 面向商赛训练、业务分析教学和 Agent 工程演示，使用模�
 | SQL 工具 | SELECT 单语句、表白名单、SQLite `query_only`、参数化查询与成功/拒绝日志 |
 | 输出可靠性 | Pydantic v2 Schema、两次重试、保守降级、业务裁判二次校验 |
 | 基线评测 | 多 Agent、单 Agent、固定策略三模式，支持单次或多种子均值报告 |
+| 产品内对比 | 一键同种子三模式对比、净资产曲线、合法率/耗时/token 与对比报告下载 |
 | 交互回放 | 对局创建、历史切换、经营流程带、财务账本、价格/销量/库存/现金曲线 |
+| 经营诊断 | 缺货产品、裁判拦截、负现金与下一步动作，破产不止显示错误 |
+| 导出分享 | 单局经营简报、逐轮 CSV、三模式 Markdown 报告与对比 CSV |
 | 审计明细 | 每轮 rationale、订单交付、采购运费、SQL 耗时、重试和裁判拦截事件 |
 | 工程质量 | 三轮手算、随机属性测试、新旧经营结果等价验证、桌面与移动端浏览器验收 |
 
@@ -174,11 +177,12 @@ Windows PowerShell 使用 `$env:OPENAI_API_KEY="..."`。也可在界面勾选“
 
 ### 功能验证
 
-- **23 项 pytest 测试通过**，其中 9 组 Hypothesis 属性测试。
+- **29 项 pytest 测试通过**，其中 10 组 Hypothesis 属性测试。
 - 新旧三模式逐轮业务字段和汇总结果完全一致。
 - 真实执行 Windows 一键启动，独立环境安装成功，无邮箱或命令行交互。
 - 桌面与 Pixel 7 移动视口均完成截图复核。
 - 浏览器实际完成多 Agent 对局 `39f644043885`，流程、指标、图表与 SQL 回放正常。
+- 2026-12-09 产品化复验：同种子三模式对比、模型来源、经营诊断、桌面布局和 Markdown 下载通过；下载文件已读取核对内容。
 
 ## 测试与发布质量
 
@@ -204,7 +208,8 @@ simco/
   engine.py           # 纯程序裁判与财务结算
   llm.py              # OpenAI 兼容接口、缓存与 FakeLLM
   models.py           # Pydantic 决策模型
-  simulation.py       # 对局编排与指标汇总
+  simulation.py       # 对局编排、指标汇总与同种子三模式对比
+  insights.py         # 经营诊断、逐轮导出与单局简报
   strategies.py       # 离线策略与固定基线
   tools.py            # 只读 SQL、历史与规则工具
   validation.py       # 业务规则校验
@@ -234,7 +239,7 @@ app.py                # Streamlit 产品入口
 
 ## Roadmap
 
-- **当前**：三角色经营闭环、双基线、SQLite 审计、Streamlit 回放、属性测试与 Windows 一键启动。
+- **当前**：三角色经营闭环、双基线、SQLite 审计、Streamlit 回放、产品内对比、经营诊断、报告导出、属性测试与 Windows 一键启动。
 - **后续可选**：在目标真实模型上进行多种子复测，补充更多供应商交期和人工接管策略。
 - **明确不扩展**：多人联机、真实企业写入、公网部署、自动投资或真实经营建议。
 

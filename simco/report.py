@@ -15,9 +15,10 @@ def aggregate(results: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return output
 
 def markdown_report(results: list[dict[str, Any]], rounds: int, seeds: list[int]) -> str:
+    sources = "、".join(sorted({r["summary"].get("llm_mode", "fake") for r in results}))
     lines = ["# SimCo 三模式经营对比报告", "",
              f"> 配置：每局 {rounds} 轮；种子 `{', '.join(map(str, seeds))}`；temperature=0。",
-             "> FakeLLM 数字用于本地逻辑验证，不代表真实模型能力。", "", "## 汇总对比（多种子均值）", "",
+             f"> 模型来源：{sources}。模拟经营数字不代表真实企业或模型能力。", "", "## 汇总对比（多种子均值）", "",
              "| 模式 | 运行数 | 决策耗时(ms) | 净资产 | 违约 | 合法率 | Token/轮 | SQL/轮 | SQL成功率 | 破产局 |",
              "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for row in aggregate(results):

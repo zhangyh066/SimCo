@@ -15,8 +15,9 @@ def run_game(rounds: int = 6, seed: int = 42, mode: str = "multi", db: Database 
     rules = rules if rules is not None else load_rules(rules_path)
     llm = llm or (OpenAICompatibleLLM(database) if os.getenv("OPENAI_API_KEY") else FakeLLM())
     runner, judge = AgentRunner(database, llm), Judge(database, rules, seed)
+    llm_mode = "openai" if isinstance(llm, OpenAICompatibleLLM) else "fixed" if mode == "fixed" else "fake"
     database.start_batch()
-    game_id = database.create_game(seed, mode, rounds, rules)
+    game_id = database.create_game(seed, mode, rounds, rules, llm_mode)
     history, previous_sales, current_prices = [], {}, judge.prices.copy()
     rules_json = json.dumps(rules, ensure_ascii=False, sort_keys=True)
     try:
@@ -42,7 +43,16 @@ def summarize_game(db: Database, game_id: str) -> dict[str, Any]:
     latencies = [json.loads(row["settled_json"])["decision_latency_ms"] for row in rounds]
     sql = db.conn.execute("SELECT COUNT(*) queries,COALESCE(AVG(ok),0) success_rate FROM sql_logs JOIN decisions ON decisions.id=sql_logs.decision_id WHERE decisions.game_id=?", (game_id,)).fetchone()
     defaults, count = db.conn.execute("SELECT COUNT(*) FROM orders WHERE game_id=? AND defaulted=1", (game_id,)).fetchone()[0], len(rounds)
-    return {"game_id": game_id, "mode": game["mode"], "seed": game["seed"], "rounds_completed": count,
+    return {"game_id": game_id, "mode": game["mode"], "seed": game["seed"], "llm_mode": game["llm_mode"], "rounds_completed": count,
             "decision_latency_ms": sum(latencies) / count if count else 0, "net_asset": financials["net_asset"],
             "defaults": defaults, "valid_rate": decisions["valid_rate"], "tokens_per_round": decisions["tokens"] / count if count else 0,
             "sql_queries_per_round": sql["queries"] / count if count else 0, "sql_success_rate": sql["success_rate"], "bankrupt": bool(financials["bankrupt"])}
+def run_comparison(rounds: int, seed: int, db: Database, llm: Any | None = None,
+                   progress: Callable[[str, int, dict], None] | None = None) -> list[dict[str, Any]]:
+    results = []
+    for mode in MODES:
+        callback = (lambda round_no, settled, current=mode: progress(current, round_no, settled)) if progress else None
+        result = run_game(rounds, seed, mode, db=db, llm=llm, progress=callback)
+        result["round_rows"] = db.round_rows(result["game_id"])
+        results.append(result)
+    return results

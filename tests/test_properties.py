@@ -7,7 +7,7 @@ from hypothesis import HealthCheck, given, settings, strategies as st
 
 from simco.llm import FakeLLM, cache_key
 from simco.models import empty_decision, split_single
-from simco.report import aggregate
+from simco.report import aggregate, markdown_report
 from simco.simulation import run_game
 from simco.strategies import allocate, heuristic_decision
 from simco.tools import ReadOnlySQLTools
@@ -116,3 +116,16 @@ def test_property_aggregate_supports_any_mode_subset(modes):
                "valid_rate": 1, "tokens_per_round": 3, "sql_queries_per_round": 1,
                "sql_success_rate": 1, "bankrupt": False}} for mode in modes]
     assert {row["mode"] for row in aggregate(results)} == set(modes)
+
+
+@given(sources=st.lists(st.sampled_from(["fake", "openai", "fixed"]), min_size=1, max_size=5, unique=True))
+def test_property_report_declares_persisted_model_sources(sources):
+    results = []
+    for index, source in enumerate(sources):
+        results.append({"mode": list(["multi", "single", "fixed"])[index % 3], "summary": {
+            "game_id": str(index), "mode": list(["multi", "single", "fixed"])[index % 3], "seed": 42, "llm_mode": source, "rounds_completed": 1,
+            "decision_latency_ms": 1, "net_asset": 2, "defaults": 0, "valid_rate": 1,
+            "tokens_per_round": 3, "sql_queries_per_round": 1, "sql_success_rate": 1, "bankrupt": False}})
+    report = markdown_report(results, 1, [42])
+    for source in sources:
+        assert source in report

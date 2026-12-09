@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 from .config import DEFAULT_DB
 SCHEMA = """
-CREATE TABLE IF NOT EXISTS games(game_id TEXT PRIMARY KEY, seed INTEGER NOT NULL, mode TEXT NOT NULL, rounds INTEGER NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS games(game_id TEXT PRIMARY KEY, seed INTEGER NOT NULL, mode TEXT NOT NULL, rounds INTEGER NOT NULL, created_at TEXT NOT NULL, llm_mode TEXT NOT NULL DEFAULT 'fake');
 CREATE TABLE IF NOT EXISTS rounds(game_id TEXT NOT NULL, round INTEGER NOT NULL, market_json TEXT NOT NULL, settled_json TEXT NOT NULL, PRIMARY KEY(game_id, round));
 CREATE TABLE IF NOT EXISTS decisions(id INTEGER PRIMARY KEY AUTOINCREMENT, game_id TEXT NOT NULL, round INTEGER NOT NULL, role TEXT NOT NULL, body_json TEXT NOT NULL DEFAULT '{}', rationale TEXT NOT NULL DEFAULT '', latency_ms REAL NOT NULL DEFAULT 0, tokens INTEGER NOT NULL DEFAULT 0, valid INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS sql_logs(id INTEGER PRIMARY KEY AUTOINCREMENT, decision_id INTEGER, sql TEXT NOT NULL, rows INTEGER NOT NULL, latency_ms REAL NOT NULL, ok INTEGER NOT NULL);
@@ -24,6 +24,7 @@ class Database:
         self.conn = sqlite3.connect(self.path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.conn.executescript(SCHEMA)
+        if "llm_mode" not in {row[1] for row in self.conn.execute("PRAGMA table_info(games)")}: self.conn.execute("ALTER TABLE games ADD COLUMN llm_mode TEXT NOT NULL DEFAULT 'fake'")
         self.conn.execute("PRAGMA synchronous=OFF")
         self.batch = None
     def start_batch(self) -> None:
@@ -42,9 +43,9 @@ class Database:
         if item_id in rules["materials"]: return float(rules["materials"][item_id]["standard_cost"])
         product = rules["products"][item_id]
         return product["labor_cost"] + sum(rules["materials"][m]["standard_cost"] * qty for m, qty in product["bom"].items())
-    def create_game(self, seed: int, mode: str, rounds: int, rules: dict[str, Any]) -> str:
+    def create_game(self, seed: int, mode: str, rounds: int, rules: dict[str, Any], llm_mode: str = "fake") -> str:
         game_id, now = uuid.uuid4().hex[:12], datetime.now(timezone.utc).isoformat()
-        self.conn.execute("INSERT INTO games VALUES (?,?,?,?,?)", (game_id, seed, mode, rounds, now))
+        self.conn.execute("INSERT INTO games(game_id,seed,mode,rounds,created_at,llm_mode) VALUES (?,?,?,?,?,?)", (game_id, seed, mode, rounds, now, llm_mode))
         self.conn.executemany("INSERT INTO market_state VALUES (?,0,?,?,?,0)", [(game_id, p, d["market_size"], d["reference_price"]) for p, d in rules["products"].items()])
         values = {item: self.unit_value(item, rules) for key in ("products", "materials") for item in rules[key]}
         initial = rules["initial_inventory"]
